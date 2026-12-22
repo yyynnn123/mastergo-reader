@@ -1,0 +1,28 @@
+{
+  "name": "mastergo-reader",
+  "version": "1.0.0",
+  "description": "Read-only MasterGo design extractor skill powered by ego-browser and window.mg: exact CSS, low-token node summary, preview PNG, and automatic PNG/SVG slice exports without a developer seat.",
+  "type": "module",
+  "bin": {
+    "mastergo-reader": "./scripts/cli.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mastergo",
+    "agent-skill",
+    "ego-browser",
+    "design-to-code",
+    "d2c",
+    "css",
+    "svg"
+  ],
+  "license": "MIT"
+}

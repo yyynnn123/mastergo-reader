@@ -27,13 +27,17 @@
 
 ## 安装
 
-将仓库克隆到你所用 AI 助手的 Skills 目录即可（例如 Antigravity / Claude Code 的全局或项目 Skills 目录）：
+推荐通过 [skills.sh](https://skills.sh/) 一键安装（支持 Antigravity、Claude Code、Cursor、Codex 等）：
 
 ```bash
-git clone https://github.com/yyynnn123/mastergo-reader.git <你的 Skills 目录>/mastergo-reader
+# 全局安装
+npx skills add yyynnn123/mastergo-reader -g
+
+# 仅安装到当前项目
+npx skills add yyynnn123/mastergo-reader
 ```
 
-安装完成后重启或刷新助手的 Skills 列表即可识别 `mastergo-reader`。
+> 也可以直接把仓库链接发给支持 Skills 的 Agent，让它帮你安装到对应目录；或手动 `git clone https://github.com/yyynnn123/mastergo-reader.git` 后放入你的 Skills 目录。
 
 ## 使用示例
 

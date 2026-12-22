@@ -73,14 +73,6 @@ https://mastergo.com/file/<fileId>?page_id=0%3A2
 https://mastergo.com/file/<fileId>?page_id=0%3A2&layer_id=<layerId>
 ```
 
-### 4. 用完关闭复用的浏览器标签页
-
-同一份设计稿在连续读取多张画板时会自动复用同一个标签页（切换画板约 1 秒）；全部完成后可以直接说：
-
-```text
-设计稿读完了，帮我关闭 mastergo-reader 的浏览器任务空间。
-```
-
 ---
 
 <details>

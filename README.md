@@ -1,6 +1,6 @@
 # mastergo-reader
 
-免研发席位、零依赖、低 Token 的 **MasterGo 只读设计稿提取 Skill** —— 基于 `ego-browser` 直读网页端 `window.mg` 真值与 `node.exportAsync()`，一键输出精简节点树、精确 CSS、整页预览图及切图/SVG 图标。
+免研发席位、零依赖、低 Token 的 **MasterGo 只读设计稿提取 Skill** —— 基于 `ego-browser` 直读网页端 `window.mg` 真值与 `node.exportAsync()`，让 Agent 精准读取设计稿、获取精确 CSS、自动下载切图和 SVG 图标。
 
 > **TL;DR (EN)**: A zero-dependency, read-only Agent Skill powered by `ego-browser` and MasterGo's web `window.mg` API. Works even on view-only (`仅可查看` / `MCP 不可用`) accounts without a paid developer seat. Extracts accurate text (`characters`), CSS (gradients, mixed radii, shadows, typography, autoLayout), preview PNGs, masked 2x PNG cutouts, and SVG vector icons with minimal token overhead.
 
@@ -20,102 +20,97 @@
 ## 前置条件
 
 - **Node.js ≥ 18**（零第三方依赖，仅使用 Node 内置模块）
-- 已安装并启动 **[ego lite / ego-browser](https://ego-browser.ai)**（且已在浏览器内登录 MasterGo）
+- 已安装并启动 **[ego lite / ego-browser](https://lite.ego.app/)**（且已在浏览器内登录 MasterGo）
 - 支持 Skills 的 AI 编码助手（如 Antigravity、Claude Code 等）
 
 > 注意：`ego-browser` 在脚本中通过标准 `ego-browser nodejs` 与浏览器通信；在带沙箱的 Agent 环境中需要放行调用 `ego lite`。
 
 ## 安装
 
-将仓库放到你的全局 Skills 目录即可：
+将仓库克隆到你所用 AI 助手的 Skills 目录即可（例如 Antigravity / Claude Code 的全局或项目 Skills 目录）：
 
 ```bash
-git clone https://github.com/yyynnn123/mastergo-reader.git \
-  ~/.gemini/config/skills/mastergo-reader
+git clone https://github.com/yyynnn123/mastergo-reader.git <你的 Skills 目录>/mastergo-reader
 ```
 
-或者直接克隆到任意目录，通过 CLI 单独运行：
+安装完成后重启或刷新助手的 Skills 列表即可识别 `mastergo-reader`。
 
-```bash
-git clone https://github.com/yyynnn123/mastergo-reader.git
-cd mastergo-reader
-node scripts/cli.mjs --help
-```
+## 使用示例
 
-## 快速使用
+安装好之后，不需要手敲命令，直接在对话里发链接给 Agent 就行。
 
-### 1. 直接丢链接提取整张画板（CSS + JSON + 预览图 + 切图/图标）
+### 1. 右键设计图「复制容器链接」还原单个页面（最推荐）
 
-支持完整 `/file/...` 链接、MasterGo「复制容器链接」生成的 `/goto/...` 短链，**甚至直接粘贴整段分享文案**：
-
-```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
-  --url "https://mastergo.com/goto/<code>?page_id=0:2&layer_id=<layerId>&file=<fileId> 邀请您进入《项目名》，点击链接开始协作" \
-  --design-scale 2 \
-  --out "./out/my-screen"
-```
-
-### 2. 列出文件页面与顶层画板
-
-```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
-  --url "https://mastergo.com/file/<fileId>?page_id=0%3A2" \
-  --list-frames
-```
-
-### 3. 单独下载任意节点切图（`png` / `svg` / `jpg` / `pdf`）
-
-```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
-  --url "https://mastergo.com/file/<fileId>?page_id=0%3A2" \
-  --export-id "<nodeId>" \
-  --format svg \
-  --out "./out/my-screen"
-```
-
-### 4. 按名称搜索并提取画板
-
-```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
-  --url "https://mastergo.com/file/<fileId>?page_id=0%3A2" \
-  --search "登录页" \
-  --design-scale 2 \
-  --out "./out/login"
-```
-
-### 5. 关闭复用的浏览器任务空间
-
-```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs --close
-```
-
-> 同一个设计文件在 `--close` 之前会**复用同一个浏览器标签页**，连续提取多张画板时无需重新加载编辑器，通常只需约 1 秒。
-
-## 参数说明
-
-| 参数 | 说明 | 默认值 |
-| :--- | :--- | :--- |
-| `--url <url>` | MasterGo 文件 URL、`/goto/` 分享链或整段复制文案 | 必填（与 `--file` 二选一） |
-| `--file <id>` | MasterGo 文件 ID | — |
-| `--page <id>` | 指定页面 ID（如 `0:2`） | 从 URL 读取 |
-| `--layer <id>` | 指定目标节点/画板 ID（如 `40:23406`） | 从 URL 读取 |
-| `--search <keyword>` | 在目标页面按名称模糊查找画板 | — |
-| `--out <dir>` | 输出目录 | `<tmpdir>/mastergo-reader-out/<id>` |
-| `--design-scale <n>` | CSS `px` 缩放除数（`750` 2x 稿转 `375px` 传 `2`） | `1` |
-| `--scale <n>` | `preview.png` 及 `--export-id` 位图导出倍率 | `1` |
-| `--asset-scale <n>` | 自动导出图片/蒙版切图倍率 | `2` |
-| `--max-depth <n>` | 节点树最大展开深度 | `12` |
-| `--no-icons` | 不自动导出小矢量图标组（仍会折叠省 Token） | 开启自动导出 |
-| `--no-preview` | 跳过导出整页 `preview.png` | 开启预览导出 |
-| `--list-frames` | 仅列出页面与顶层画板 | `false` |
-| `--export-id <id>` | 单独导出指定节点切图 | — |
-| `--format <fmt>` | 切图格式：`png` / `svg` / `jpg` / `pdf` | `png` |
-| `--close` | 关闭复用的 `ego-browser` 任务空间 | `false` |
-
-## 输出目录结构
+在 MasterGo 里右键选中目标画板/容器 → **复制容器链接**（短链 `/goto/...` 或整段分享文案都可以直接贴）：
 
 ```text
-out/my-screen/
+用 mastergo-reader 读取这个设计稿，按 750 2x 稿还原成 HTML/Vue/React 页面，并自动下载切图和图标：
+https://mastergo.com/goto/<code>?page_id=0:2&layer_id=<layerId>&file=<fileId> 邀请您进入《项目名》，点击链接开始协作
+```
+
+Agent 会自动：
+- 提取精确布局、渐变背景、圆角、阴影和真实文字样式（跳过隐藏层和过期图层名）
+- 自动下载带蒙版的 `2x PNG` 图片切图与小图标 `SVG`
+- 导出整张画板预览图用于还原后自检
+
+### 2. 直接丢整个设计稿项目链接，按画板名还原
+
+不用提前找 `layer_id`，直接发整个文件链接让 Agent 帮你看有哪些页面和画板：
+
+```text
+用 mastergo-reader 看一下这个设计稿里有哪些画板，然后帮我还原「登录页」：
+https://mastergo.com/file/<fileId>?page_id=0%3A2
+```
+
+### 3. 单独提取切图 / 图标或 CSS
+
+```text
+用 mastergo-reader 把这个设计稿里的图标导出成 SVG，背景图导出 2x PNG，并给我一份对应区域的 CSS：
+https://mastergo.com/file/<fileId>?page_id=0%3A2&layer_id=<layerId>
+```
+
+### 4. 用完关闭复用的浏览器标签页
+
+同一份设计稿在连续读取多张画板时会自动复用同一个标签页（切换画板约 1 秒）；全部完成后可以直接说：
+
+```text
+设计稿读完了，帮我关闭 mastergo-reader 的浏览器任务空间。
+```
+
+---
+
+<details>
+<summary><strong>进阶：脱离 Agent 单独运行 CLI</strong></summary>
+
+在仓库目录内直接调用相对路径 `scripts/cli.mjs`：
+
+```bash
+# 提取画板（CSS + 精简 JSON + 预览图 + 切图/图标）
+node scripts/cli.mjs --url "<MasterGo 链接或整段分享文案>" --design-scale 2 --out "./out/screen"
+
+# 列出页面与顶层画板
+node scripts/cli.mjs --url "<MasterGo 文件链接>" --list-frames
+
+# 按名称查找画板并提取
+node scripts/cli.mjs --url "<MasterGo 文件链接>" --search "登录页" --design-scale 2 --out "./out/login"
+
+# 单独导出某个节点切图（png | svg | jpg | pdf）
+node scripts/cli.mjs --url "<MasterGo 文件链接>" --export-id "<nodeId>" --format svg --out "./out/assets"
+
+# 关闭复用的 ego-browser 任务空间
+node scripts/cli.mjs --close
+```
+
+常用参数：`--design-scale 2`（`750` 2x 稿转 `375px`）、`--scale`（预览/切图倍率）、`--asset-scale`（自动导出图片倍率，默认 `2`）、`--max-depth`（树深限制，默认 `12`）、`--no-icons`（关闭自动导出图标）、`--no-preview`（跳过导出预览图）。
+
+</details>
+
+## 输出产物
+
+每次提取都会在输出目录生成以下内容：
+
+```text
+<outDir>/
 ├── summary.json     # 精简可见节点树（真实 text、精确 css、imageRef CDN 地址、切图相对路径）
 ├── styles.css       # 可直接复制使用的 CSS 类声明
 ├── preview.png      # 目标画板完整预览图

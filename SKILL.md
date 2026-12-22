@@ -21,12 +21,12 @@ Accepts all of these directly in `--url`:
 
 ## Commands
 
-Run via `node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs` (adjust the path if installed elsewhere; requires `ego-browser` running and signed in to MasterGo).
+Run via `node <skill-dir>/scripts/cli.mjs` (relative to the installed `mastergo-reader` skill folder; requires `ego-browser` running and signed in to MasterGo).
 
 ### 1. Extract a design frame (CSS + JSON + preview + slices + icons)
 
 ```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
+node <skill-dir>/scripts/cli.mjs \
   --url "https://mastergo.com/goto/<code>?page_id=0:2&layer_id=<layerId>&file=<fileId>" \
   --design-scale 2 \
   --out "/absolute/output/dir"
@@ -44,7 +44,7 @@ Useful flags:
 ### 2. List pages and top-level frames
 
 ```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
+node <skill-dir>/scripts/cli.mjs \
   --url "https://mastergo.com/file/<fileId>?page_id=0%3A2" \
   --list-frames
 ```
@@ -52,7 +52,7 @@ node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
 ### 3. Download any specific slice / cut image
 
 ```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
+node <skill-dir>/scripts/cli.mjs \
   --url "https://mastergo.com/file/<fileId>?page_id=0%3A2" \
   --export-id "<nodeId>" \
   --format png \
@@ -65,7 +65,7 @@ node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs \
 ### 4. Close the reusable browser task space when finished
 
 ```bash
-node ~/.gemini/config/skills/mastergo-reader/scripts/cli.mjs --close
+node <skill-dir>/scripts/cli.mjs --close
 ```
 
 ## Outputs (in `--out`)
